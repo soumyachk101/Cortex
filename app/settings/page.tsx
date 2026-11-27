@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/layout/app-shell';
-import { GEMINI_MODELS, GROQ_MODELS, ALL_MODELS, CURRENCIES } from '@/constants';
+import { GEMINI_MODELS, GROQ_MODELS, ALL_MODELS, CURRENCIES, DEFAULT_MODEL_ID } from '@/constants';
 import { useTheme } from 'next-themes';
 import { Moon, Sun, Key, Bot, Wallet, Info, Check, ChevronRight, Zap, User, Mail } from 'lucide-react';
 
@@ -15,7 +15,7 @@ function parseModel(raw: string) {
     return { provider: 'groq', modelId: valid ? m : 'llama-3.3-70b-versatile' };
   }
   const valid = GEMINI_MODELS.some(x => x.id === raw);
-  return { provider: 'gemini', modelId: valid ? raw : 'gemini-2.5-flash' };
+  return { provider: 'gemini', modelId: valid ? raw : DEFAULT_MODEL_ID };
 }
 function encodeModel(provider: string, modelId: string) {
   return provider === 'groq' ? `groq:${modelId}` : modelId;
@@ -51,7 +51,7 @@ export default function SettingsPage() {
   const [geminiKey, setGeminiKey] = useState('');
   const [groqKey, setGroqKey] = useState('');
   const [provider, setProvider] = useState('gemini');
-  const [modelId, setModelId] = useState('gemini-2.5-flash');
+  const [modelId, setModelId] = useState(DEFAULT_MODEL_ID);
   const [showModelPicker, setShowModelPicker] = useState(false);
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
   const [budgetInput, setBudgetInput] = useState('');
@@ -96,7 +96,7 @@ export default function SettingsPage() {
         const keys = parseKeys(data.gemini_api_key || '');
         setGeminiKey(keys.gemini);
         setGroqKey(keys.groq);
-        const parsed = parseModel(data.selected_model || 'gemini-2.5-flash');
+        const parsed = parseModel(data.selected_model || DEFAULT_MODEL_ID);
         setProvider(parsed.provider);
         setModelId(parsed.modelId);
       }
@@ -278,8 +278,8 @@ export default function SettingsPage() {
               <button
                 onClick={() => {
                   setProvider('gemini');
-                  setModelId('gemini-2.5-flash');
-                  save('selected_model', 'gemini-2.5-flash');
+                  setModelId(DEFAULT_MODEL_ID);
+                  save('selected_model', DEFAULT_MODEL_ID);
                 }}
                 className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${provider === 'gemini' ? 'bg-white text-forest shadow-botanical' : 'text-text-secondary'}`}
               >

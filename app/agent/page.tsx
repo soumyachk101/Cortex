@@ -4,11 +4,11 @@ import { useEffect, useState, useRef, Suspense } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AppShell } from '@/components/layout/app-shell';
-import { ALL_MODELS, GEMINI_MODELS, GROQ_MODELS } from '@/constants';
+import { ALL_MODELS, GEMINI_MODELS, GROQ_MODELS, DEFAULT_MODEL_ID } from '@/constants';
 import {
   Send, Trash2, Sparkles, Copy, Check, Wallet, CheckSquare,
   BarChart3, StickyNote, Plus, MessageSquare, History, X, PanelLeft,
-  Camera, Mic, MicOff, Paperclip, FileText, RefreshCw
+  Camera, Mic, MicOff, Paperclip, FileText
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -85,7 +85,7 @@ function groupSessionsByDate(sessions: ChatSession[]) {
 function AgentContent() {
   const [userId, setUserId] = useState<string>();
   const [apiKey, setApiKey] = useState('');
-  const [modelId, setModelId] = useState('gemini-2.5-flash');
+  const [modelId, setModelId] = useState(DEFAULT_MODEL_ID);
   const [provider, setProvider] = useState('gemini');
 
   const [sessions, setSessions] = useState<ChatSession[]>([]);
@@ -131,7 +131,7 @@ function AgentContent() {
       }
 
       let p = 'gemini';
-      let m = 'gemini-2.5-flash';
+      let m = DEFAULT_MODEL_ID;
       let key = '';
 
       const { data } = await supabase
@@ -141,13 +141,13 @@ function AgentContent() {
         .maybeSingle();
 
       if (data) {
-        const raw = data.selected_model || 'gemini-2.5-flash';
+        const raw = data.selected_model || DEFAULT_MODEL_ID;
         if (raw.startsWith('groq:')) {
           p = 'groq';
           const extracted = raw.replace('groq:', '');
           m = GROQ_MODELS.some(x => x.id === extracted) ? extracted : 'llama-3.3-70b-versatile';
         } else {
-          m = GEMINI_MODELS.some(x => x.id === raw) ? raw : 'gemini-2.5-flash';
+          m = GEMINI_MODELS.some(x => x.id === raw) ? raw : DEFAULT_MODEL_ID;
         }
         setProvider(p);
         setModelId(m);

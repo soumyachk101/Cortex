@@ -2,6 +2,7 @@ import { GoogleGenerativeAI, Tool, FunctionDeclaration, SchemaType } from '@goog
 import Groq from 'groq-sdk';
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { DEFAULT_MODEL_ID } from '@/constants';
 
 const EXPENSE_CATEGORIES = ['Food', 'Transport', 'Shopping', 'Bills', 'Entertainment', 'Health', 'Education', 'Travel', 'Groceries', 'Other'];
 
@@ -125,7 +126,7 @@ Guidelines:
 // Tool execution function
 async function executeTool(name: string, args: any, userId: string, supabase: any) {
   // Fetch user currency setting
-  const { data: userSettings } = await supabase.from('user_settings').select('currency_symbol').eq('user_id', userId).maybeSingle();
+  const { data: userSettings } = await supabase.from('user_settings').select('currency_symbol, budget_limit').eq('user_id', userId).maybeSingle();
   const currencySymbol = userSettings?.currency_symbol || '₹';
 
   switch (name) {
@@ -309,15 +310,21 @@ async function runGeminiChat(message: string, history: any[], userId: string, su
   const result = await chat.sendMessage(sendPayload);
   let response = result.response;
 
-  // Tool call loop
+  // Tool call loop (handles parallel tool calls cleanly)
   let safety = 0;
   while (safety < 10) {
-    const call = response.functionCalls()?.[0];
-    if (!call) break;
-    const toolResult = await executeTool(call.name, call.args, userId, supabase);
-    const nextResult = await chat.sendMessage([{
-      functionResponse: { name: call.name, response: toolResult },
-    }]);
+    const calls = response.functionCalls();
+    if (!calls || calls.length === 0) break;
+
+    const functionResponses = [];
+    for (const call of calls) {
+      const toolResult = await executeTool(call.name, call.args, userId, supabase);
+      functionResponses.push({
+        functionResponse: { name: call.name, response: toolResult },
+      });
+    }
+
+    const nextResult = await chat.sendMessage(functionResponses);
     response = nextResult.response;
     safety++;
   }
@@ -342,19 +349,14 @@ async function runGeminiChat(message: string, history: any[], userId: string, su
   return { text, history: updatedHistory };
 }
 
-// Gemini handler with automatic candidate fallback
+// Gemini handler with automatic candidate fallback for deprecated/unavailable IDs
 async function handleGemini(message: string, history: any[], userId: string, supabase: any, apiKey: string, modelId: string, image?: { data: string; mimeType: string }, currencySymbol: string = '₹') {
   const candidateModels = Array.from(new Set([
     modelId,
-    modelId.includes('-latest') ? modelId : `${modelId}-latest`,
-    'gemini-2.5-flash',
-    'gemini-2.0-flash',
-    'gemini-1.5-flash-latest',
-    'gemini-1.5-flash-002',
-    'gemini-1.5-flash-001',
-    'gemini-2.0-flash-exp',
-    'gemini-2.5-pro',
-    'gemini-1.5-pro-latest',
+    DEFAULT_MODEL_ID,
+    'gemini-3.5-flash-lite',
+    'gemini-3.8-flash',
+    'gemini-3.1-flash-lite',
   ]));
 
   let lastError: any = null;
@@ -363,7 +365,7 @@ async function handleGemini(message: string, history: any[], userId: string, sup
       return await runGeminiChat(message, history, userId, supabase, apiKey, candidate, image, currencySymbol);
     } catch (err: any) {
       lastError = err;
-      const isNotFound = err?.message?.includes('404') || err?.message?.includes('not found') || err?.message?.includes('not supported');
+      const isNotFound = err?.message?.includes('404') || err?.message?.includes('not found') || err?.message?.includes('not supported') || err?.message?.includes('shut down');
       if (isNotFound) {
         console.warn(`Gemini model "${candidate}" error (404/unsupported). Retrying with next candidate...`);
         continue;
@@ -533,7 +535,7 @@ export async function POST(request: NextRequest) {
     if (aiProvider === 'groq') {
       result = await handleGroq(message || 'Analyze request', history || [], user.id, supabase, apiKey, modelId || 'llama-3.3-70b-versatile', currencySymbol);
     } else {
-      result = await handleGemini(message || 'Analyze receipt image', history || [], user.id, supabase, apiKey, modelId || 'gemini-2.5-flash', image, currencySymbol);
+      result = await handleGemini(message || 'Analyze receipt image', history || [], user.id, supabase, apiKey, modelId || DEFAULT_MODEL_ID, image, currencySymbol);
     }
 
     let activeSessionId = clientSessionId;

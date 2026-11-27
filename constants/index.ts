@@ -56,45 +56,45 @@ export const CHART_COLORS = [
 
 export const GEMINI_MODELS: AIModel[] = [
   {
-    id: 'gemini-2.5-flash',
-    name: 'Gemini 2.5 Flash (Recommended)',
-    description: 'Next-gen fast model, low latency & high quality tool calling',
+    id: 'gemini-4-hydrogen',
+    name: 'Gemini 4 Hydrogen (Recommended · Free)',
+    description: 'Latest Gemini 4 daily driver — fast, balanced, 1M context & agentic tool calling',
     provider: 'gemini',
   },
   {
-    id: 'gemini-2.0-flash',
-    name: 'Gemini 2.0 Flash',
-    description: 'Ultra-fast 2.0 model for quick responses',
+    id: 'gemini-3.5-flash-lite',
+    name: 'Gemini 3.5 Flash-Lite (Free)',
+    description: 'Ultra-fast, high-throughput & lowest latency on the free tier',
     provider: 'gemini',
   },
   {
-    id: 'gemini-1.5-flash-latest',
-    name: 'Gemini 1.5 Flash',
-    description: 'Reliable 1.5 Flash release, 1M token context window',
+    id: 'gemini-3.8-flash',
+    name: 'Gemini 3.8 Flash (Free)',
+    description: 'High-performance 3.8 Flash optimized for coding & structured tasks',
     provider: 'gemini',
   },
   {
-    id: 'gemini-2.5-pro',
-    name: 'Gemini 2.5 Pro',
-    description: 'Next-gen advanced reasoning & complex tasks',
+    id: 'gemini-3.1-flash-lite',
+    name: 'Gemini 3.1 Flash-Lite (Free)',
+    description: 'Lightweight, cost-efficient model for quick everyday requests',
     provider: 'gemini',
   },
   {
-    id: 'gemini-1.5-pro-latest',
-    name: 'Gemini 1.5 Pro',
-    description: 'Deep reasoning, 2M context window',
+    id: 'gemini-4-argon',
+    name: 'Gemini 4 Argon (Paid Tier)',
+    description: 'Efficient frontier reasoning model for fast interactive loops (billing required)',
     provider: 'gemini',
   },
   {
-    id: 'gemini-1.5-flash-002',
-    name: 'Gemini 1.5 Flash v002',
-    description: 'Updated Gemini 1.5 Flash release',
+    id: 'gemini-4-neon',
+    name: 'Gemini 4 Neon (Paid Tier)',
+    description: 'Frontier-level intelligence with fast end-to-end task completion (billing required)',
     provider: 'gemini',
   },
   {
-    id: 'gemini-2.0-flash-exp',
-    name: 'Gemini 2.0 Flash (Experimental)',
-    description: 'Experimental 2.0 model build',
+    id: 'gemini-4-carbon',
+    name: 'Gemini 4 Carbon (Paid Tier)',
+    description: 'Strongest frontier reasoning model for maximum depth (billing required)',
     provider: 'gemini',
   },
 ];
@@ -128,7 +128,7 @@ export const GROQ_MODELS: AIModel[] = [
 
 export const ALL_MODELS = [...GEMINI_MODELS, ...GROQ_MODELS];
 
-export const DEFAULT_MODEL_ID = 'gemini-2.5-flash';
+export const DEFAULT_MODEL_ID = 'gemini-4-hydrogen';
 
 export const CURRENCIES = ['₹', '$', '€', '£', '¥', '₩', '₽', '₺', 'R$', 'A$'];
 

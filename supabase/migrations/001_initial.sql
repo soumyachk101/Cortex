@@ -49,7 +49,7 @@ create table user_settings (
   currency_symbol text default '₹',
   budget_limit numeric default 0,
   gemini_api_key text default '',
-  selected_model text default 'gemini-2.0-flash',
+  selected_model text default 'gemini-4-hydrogen',
   theme text default 'light',
   onboarding_done boolean default false
 );
