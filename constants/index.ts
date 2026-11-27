@@ -79,24 +79,6 @@ export const GEMINI_MODELS: AIModel[] = [
     description: 'Lightweight, cost-efficient model for quick everyday requests',
     provider: 'gemini',
   },
-  {
-    id: 'gemini-4-argon',
-    name: 'Gemini 4 Argon (Paid Tier)',
-    description: 'Efficient frontier reasoning model for fast interactive loops (billing required)',
-    provider: 'gemini',
-  },
-  {
-    id: 'gemini-4-neon',
-    name: 'Gemini 4 Neon (Paid Tier)',
-    description: 'Frontier-level intelligence with fast end-to-end task completion (billing required)',
-    provider: 'gemini',
-  },
-  {
-    id: 'gemini-4-carbon',
-    name: 'Gemini 4 Carbon (Paid Tier)',
-    description: 'Strongest frontier reasoning model for maximum depth (billing required)',
-    provider: 'gemini',
-  },
 ];
 
 export const GROQ_MODELS: AIModel[] = [
